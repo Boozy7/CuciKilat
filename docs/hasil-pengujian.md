@@ -1,45 +1,40 @@
-# Dokumen Skenario & Hasil Pengujian QA — CuciKilat
+# Dokumentasi Hasil Pengujian QA — CuciKilat
 
-- **QA & Tech Writer:** Savira Desti Erinanda
+- **Peran:** QA Engineer & Tech Writer (Savira Desti Erinanda)
 - **Repository:** `Boozy7/CuciKilat`
-- **Lingkungan Uji:** Local / Staging Deployment (Ngrok)
-- **Status Dokumen:** Rencana & Skenario Pengujian Awal (Menunggu Eksekusi Akhir)
+- **Studi Kasus:** Kelompok 3 — K06 CuciKilat
+- **Stack Uji:** Laravel 13, PHP 8.4, PHPUnit (`php artisan test`), SQLite in-memory & MySQL 8.0
 
 ---
 
-## 1. Cakupan Pengujian Fungsional & Aturan Bisnis
+## 1. Hasil Pengujian Otomatis (`php artisan test`)
 
-Pengujian difokuskan pada validasi aturan bisnis utama serta alur operasional aplikasi CuciKilat:
+- **Total Test:** 24 tests (`Unit` dan `Feature`)
+- **Total Assertions:** 195 assertions
+- **Status:** Lulus (`PASS`)
 
-| No | Modul / Skenario | Kondisi Uji | Hasil yang Diharapkan | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Health Check | Akses endpoint `/health` setelah deployment | Mengembalikan respons status HTTP 200 (Healthy) | Pending |
-| 2 | Berat Minimum | Input pesanan dengan berat di bawah batas minimum | Sistem menerapkan tarif berdasarkan ketentuan berat minimum | Pending |
-| 3 | Pembulatan Berat | Input pesanan dengan angka berat desimal | Sistem membulatkan berat sesuai aturan pembulatan tarif | Pending |
-| 4 | Biaya & Estimasi Express | Pilih layanan dengan opsi *Express* | Sistem menghitung biaya tambahan dan estimasi waktu selesai *express* | Pending |
-| 5 | Penolakan Perubahan Order | Ubah data/detail order yang statusnya sudah diambil | Sistem menolak perubahan data order sesuai aturan bisnis | Pending |
-| 6 | Alur Order & Penimbangan | Buat order baru, lakukan penimbangan, dan perbarui status | Status order berubah berurutan dan kalkulasi tagihan sesuai | Pending |
-| 7 | Pelacakan Publik | Cek status pesanan melalui halaman/fitur pelacakan publik | Menampilkan status terkini pesanan secara akurat | Pending |
-| 8 | Laporan Pendapatan Harian | Buka halaman laporan pendapatan pada tanggal transaksi berjalan | Total pendapatan harian sesuai dengan akumulasi transaksi | Pending |
+Cakupan utama pengujian otomatis:
+- **Kalkulator & Aturan Tarif (`OrderPricingCalculatorTest`):** batas minimum berat 2 kg, pembulatan ke atas per 0,5 kg, tarif Reguler (Rp7.000/kg, estimasi 3 hari), tambahan biaya Express 50% (estimasi 1 hari), dan tarif Satuan per item.
+- **Alur Order & Pelacakan (`OrderWorkflowTest` & `BladeUiTest`):** pembuatan order jemput dengan kode unik & tagihan awal kosong, penolakan layanan nonaktif, urutan status berurutan, kewajiban penimbangan sebelum diproses, penguncian order setelah `delivered`, snapshot tarif lama, serta pelacakan publik tanpa mengekspos data pribadi (PII).
+- **Manajemen Layanan & Laporan Harian (`StaffServiceManagementTest` & `DailyRevenueReportTest`):** proteksi endpoint petugas, CRUD layanan, penonaktifan (`is_active = false`) layanan yang sudah dipakai transaksi, penolakan pembayaran sebelum order ditagih, dan rekap pendapatan harian `paid` sesuai batas tanggal WIB (`Asia/Jakarta`).
+- **Endpoint Health Check (`HealthCheckTest`):** respons `HTTP 200` saat database sehat, `HTTP 503` tanpa detail sensitif saat database gagal, dan sifat `stateless` tanpa middleware session `web`.
 
 ---
 
-## 2. Verifikasi Automated Test (Laravel)
+## 2. Pengujian Fungsional & Endpoint Health
 
-- **Target Verifikasi:** 24 tests, 195 assertions
-- **Perintah Eksekusi:** `php artisan test`
-- **Catatan Aktual:** *(Akan diisi setelah eksekusi konsol tes pada build terbaru)*
+| No | Skenario / Pemeriksaan | Hasil Pengujian | Status |
+| :--- | :--- | :--- | :--- |
+| 1 | Pemesanan Jemput Pelanggan | Order berhasil dibuat dan menghasilkan kode order unik (mis. `CK-20261205-GG6B69`) | Lulus |
+| 2 | Validasi Urutan Status & Penimbangan | Status berjalan berurutan dan berat minimum 2 kg menghasilkan tagihan Rp14.000 pada layanan Reguler | Lulus |
+| 3 | Pembaruan Status & Pembayaran | Perubahan status pengerjaan dan status pembayaran (`Sudah dibayar`) tersimpan sesuai alur | Lulus |
+| 4 | Pelacakan Publik | Menampilkan status, tagihan, dan estimasi tanpa menampilkan nama, nomor HP, maupun alamat | Lulus |
+| 5 | Laporan Pendapatan Harian (WIB) | Menghitung akumulasi order berstatus lunas (`paid`) sesuai tanggal zona waktu WIB | Lulus |
+| 6 | Endpoint `GET /health` | Mengembalikan `HTTP/1.1 200 OK` dengan respons `{"status":"ok","database":"ok"}` | Lulus |
 
 ---
 
-## 3. Rencana Uji Skenario Gagal–Pulih CI/CD (Pipeline Jenkins)
+## 3. Catatan Uji Gagal–Pulih Pipeline (Quality Gate)
 
-Koordinasi bersama tim DevOps & Backend untuk memvalidasi ketahanan pipeline:
-
-1. **Skenario Gagal di Lint (Laravel Pint):**
-   - Memicu pelanggaran *code style* agar tahap **Lint** gagal di Jenkins.
-   - Memperbaiki format kode dan memverifikasi pipeline kembali hijau.
-2. **Skenario Gagal di Test:**
-   - Memicu kegagalan pada pengujian aturan berat minimum agar tahap **Test** gagal.
-   - Memastikan container/aplikasi versi lama tetap berjalan normal selama *build* gagal.
-   - Mengembalikan logika kode dan memverifikasi *build* kembali hijau.
+1. **Tantangan Stage Lint (Laravel Pint):** Pelanggaran aturan gaya kode `concat_space` pada `AuthController.php` menghentikan pipeline pada stage `Lint` sebelum masuk ke tahap berikutnya, lalu kembali hijau setelah format diperbaiki.
+2. **Uji Gagal–Pulih Stage Test:** Perubahan sementara batas minimum berat dari 2 kg menjadi 1 kg memicu kegagalan assertion pada stage `Test` tanpa menghentikan aplikasi lama yang sedang berjalan, dan kembali lulus (`24 passed, 195 assertions`) setelah batas 2 kg dipulihkan.
