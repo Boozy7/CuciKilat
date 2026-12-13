@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MidtransPaymentController;
 use App\Http\Controllers\PublicOrderController;
 use App\Http\Controllers\Staff\OrderController as StaffOrderController;
 use App\Http\Controllers\Staff\ReportController as StaffReportController;
@@ -33,6 +34,8 @@ Route::get('/track', [PublicOrderController::class, 'trackForm'])->name('orders.
 Route::get('/track/{orderCode}', [PublicOrderController::class, 'track'])->name('orders.track');
 Route::get('/services', [PublicOrderController::class, 'services'])->name('services.public');
 Route::post('/orders', [PublicOrderController::class, 'store'])->name('orders.store');
+Route::post('/orders/{orderCode}/pay/snap', [MidtransPaymentController::class, 'createSnapToken'])->name('orders.pay.snap');
+Route::post('/payments/midtrans/notification', [MidtransPaymentController::class, 'notification'])->name('payments.midtrans.notification');
 
 // Staff authentication
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

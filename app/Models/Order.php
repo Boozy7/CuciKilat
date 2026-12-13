@@ -33,6 +33,8 @@ class Order extends Model
         'delivered_at',
         'payment_status',
         'paid_at',
+        'midtrans_order_id',
+        'snap_token',
     ];
 
     protected function casts(): array
@@ -85,5 +87,10 @@ class Order extends Model
     public function isPaid(): bool
     {
         return $this->payment_status === PaymentStatus::Paid;
+    }
+
+    public function canPayOnline(): bool
+    {
+        return $this->isWeighed() && ! $this->isPaid() && ! $this->isDelivered();
     }
 }

@@ -168,3 +168,14 @@ Konfigurasi Laravel untuk **Azure App Service Linux (Publish: Code, PHP 8.4)** s
    php artisan migrate --force
    php artisan db:seed --force
    ```
+
+## Integrasi Midtrans Sandbox (Fitur Bonus / Feature Flag)
+
+Pembayaran online menggunakan **Midtrans Snap Sandbox** aktif otomatis bila `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` diisi di environment (App Settings / `.env`). Bila dikosongkan, fitur nonaktif dan pembayaran manual petugas tetap berjalan normal.
+
+- `POST /orders/{orderCode}/pay/snap` — Membuat Snap token untuk order yang sudah ditimbang, belum lunas, dan belum diserahkan. Mengembalikan JSON `{ order_code, final_amount, snap_token, client_key, snap_js_url }` (tanpa PII).
+- `POST /payments/midtrans/notification` — Endpoint webhook notifikasi dari Midtrans (dikecualikan dari CSRF, memverifikasi `signature_key` SHA-512 dan kecocokan `gross_amount`, idempoten). Atur di **Midtrans Sandbox Dashboard → Settings → Configuration → Payment Notification URL** ke:
+  ```text
+  https://web-k06-cucikilat.azurewebsites.net/payments/midtrans/notification
+  ```
+- Variabel view yang tersedia di `resources/views/customer/track.blade.php`: `$midtransEnabled`, `$midtransClientKey`, `$midtransSnapJsUrl`.

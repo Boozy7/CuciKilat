@@ -7,6 +7,7 @@ use App\Http\Resources\PublicOrderTrackingResource;
 use App\Http\Resources\ServiceResource;
 use App\Models\Order;
 use App\Models\Service;
+use App\Services\MidtransService;
 use App\Services\OrderWorkflowService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,7 @@ class PublicOrderController extends Controller
         return view('customer.order-create', compact('services'));
     }
 
-    public function trackForm(Request $request): View
+    public function trackForm(Request $request, MidtransService $midtrans): View
     {
         $orderCode = $request->string('order_code')->trim()->upper()->value();
         $order = null;
@@ -39,7 +40,13 @@ class PublicOrderController extends Controller
             $order = Order::query()->with('service')->where('order_code', $orderCode)->first();
         }
 
-        return view('customer.track', compact('order', 'orderCode'));
+        return view('customer.track', [
+            'order' => $order,
+            'orderCode' => $orderCode,
+            'midtransEnabled' => $midtrans->isEnabled(),
+            'midtransClientKey' => $midtrans->clientKey(),
+            'midtransSnapJsUrl' => $midtrans->snapJsUrl(),
+        ]);
     }
 
     public function orderSuccess(string $orderCode): View
@@ -90,7 +97,7 @@ class PublicOrderController extends Controller
             ->with('success', 'Permintaan jemput berhasil dibuat! Simpan kode order Anda.');
     }
 
-    public function track(string $orderCode): PublicOrderTrackingResource|JsonResponse|View
+    public function track(string $orderCode, MidtransService $midtrans): PublicOrderTrackingResource|JsonResponse|View
     {
         $normalizedCode = strtoupper(trim($orderCode));
 
@@ -109,6 +116,9 @@ class PublicOrderController extends Controller
             return view('customer.track', [
                 'order' => null,
                 'orderCode' => $normalizedCode,
+                'midtransEnabled' => $midtrans->isEnabled(),
+                'midtransClientKey' => $midtrans->clientKey(),
+                'midtransSnapJsUrl' => $midtrans->snapJsUrl(),
             ]);
         }
 
@@ -119,6 +129,9 @@ class PublicOrderController extends Controller
         return view('customer.track', [
             'order' => $order,
             'orderCode' => $normalizedCode,
+            'midtransEnabled' => $midtrans->isEnabled(),
+            'midtransClientKey' => $midtrans->clientKey(),
+            'midtransSnapJsUrl' => $midtrans->snapJsUrl(),
         ]);
     }
 }
