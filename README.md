@@ -136,3 +136,35 @@ curl.exe -i http://localhost:8000/health
 `Jenkinsfile` memakai perintah `bat` untuk agent Jenkins Windows dengan 7 stage (`Checkout` → `Lint` → `Test` → `Build Image` → `Push Image` → `Deploy` → `Smoke Test`). Sebelum menjalankan pipeline, buat 2 credentials di **Manage Jenkins → Credentials**:
 1. **`dockerhub-credentials`** (*Username with password*): Username Docker Hub (`azzhftr`) dan Docker Hub Access Token (PAT).
 2. **`cucikilat-env`** (*Secret file*): File `.env` produksi berisi `APP_KEY`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, dan `DB_ROOT_PASSWORD` (jangan pernah commit `.env` ke Git).
+
+## Deploy PaaS: Azure App Service + MySQL Flexible Server (Tubes 2)
+
+Konfigurasi Laravel untuk **Azure App Service Linux (Publish: Code, PHP 8.4)** sudah disiapkan di repository ini:
+
+1. **Startup Command (Nginx → folder `public/`):**
+   Di Azure Portal → **Web App → Settings → Configuration → General settings → Startup Command**, isi:
+   ```bash
+   cp /home/site/wwwroot/azure/nginx-default /etc/nginx/sites-available/default && service nginx reload
+   ```
+2. **Environment Variables (App Settings, bukan `.env` di Git):**
+   Isi di **Web App → Settings → Environment variables**:
+   - `APP_NAME=CuciKilat`
+   - `APP_ENV=production`
+   - `APP_DEBUG=false`
+   - `APP_KEY=base64:...` *(generate via `php artisan key:generate --show`)*
+   - `APP_URL=https://web-k06-cucikilat.azurewebsites.net`
+   - `DB_CONNECTION=mysql`
+   - `DB_HOST=db-k06-cucikilat.mysql.database.azure.com`
+   - `DB_PORT=3306`
+   - `DB_DATABASE=cucikilat`
+   - `DB_USERNAME=<admin_user>`
+   - `DB_PASSWORD=<admin_password>`
+   - `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` *(TLS wajib untuk Azure Flexible Server)*
+   - `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`
+   - `LOG_CHANNEL=stderr` *(agar log tampil di Azure Log stream & Log Analytics)*
+3. **Migrasi & Seeder (via SSH Console App Service):**
+   ```bash
+   cd /home/site/wwwroot
+   php artisan migrate --force
+   php artisan db:seed --force
+   ```
