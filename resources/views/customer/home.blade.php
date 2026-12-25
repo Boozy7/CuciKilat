@@ -18,6 +18,11 @@
                 <p class="text-sm text-[#866962] mt-1">
                     Pesan jemput dari rumah, timbang transparan, lacak langsung.
                 </p>
+                @if(str_contains((string) config('app.url'), '.azurewebsites.net'))
+                    <p class="text-sm font-semibold text-[#1F4E6C] mt-2">
+                        Cloud Deployment — Azure PaaS
+                    </p>
+                @endif
             </div>
 
             <div class="flex items-center gap-3 shrink-0">
