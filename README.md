@@ -152,14 +152,15 @@ Konfigurasi Laravel untuk **Azure App Service Linux (Publish: Code, PHP 8.4)** s
    - `APP_ENV=production`
    - `APP_DEBUG=false`
    - `APP_KEY=base64:...` *(generate via `php artisan key:generate --show`)*
-   - `APP_URL=https://web-k06-cucikilat.azurewebsites.net`
+   - `APP_URL=https://web-k03-cucikilat.azurewebsites.net`
    - `DB_CONNECTION=mysql`
-   - `DB_HOST=db-k06-cucikilat.mysql.database.azure.com`
+   - `DB_HOST=db-k03-cucikilat.mysql.database.azure.com`
    - `DB_PORT=3306`
    - `DB_DATABASE=cucikilat`
    - `DB_USERNAME=<admin_user>`
    - `DB_PASSWORD=<admin_password>`
    - `MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt` *(TLS wajib untuk Azure Flexible Server)*
+   - `STAFF_ADMIN_EMAIL=<email_petugas>` dan `STAFF_ADMIN_PASSWORD=<password_kuat>` *(pengamanan akun petugas di production)*
    - `SESSION_DRIVER=database`, `CACHE_STORE=database`, `QUEUE_CONNECTION=database`
    - `LOG_CHANNEL=stderr` *(agar log tampil di Azure Log stream & Log Analytics)*
 3. **Migrasi & Seeder (via SSH Console App Service):**
