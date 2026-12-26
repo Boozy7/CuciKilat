@@ -58,3 +58,9 @@ Route::prefix('staff')
 
         Route::get('/reports/daily-revenue', [StaffReportController::class, 'dailyRevenue'])->name('reports.daily-revenue');
     });
+
+// Temporary isolated route for Challenge K06 HTTP 5xx testing (remove after testing)
+Route::get('/uji-error-500-k06', function () {
+    error_log('Simulasi error HTTP 500 terkendali untuk pengujian Challenge K06 CuciKilat');
+    abort(500, 'Simulasi error 500 Challenge K06');
+})->withoutMiddleware('web');
