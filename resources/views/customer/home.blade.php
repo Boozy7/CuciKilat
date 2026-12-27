@@ -16,7 +16,7 @@
                     CuciKilat Antar-Jemput
                 </h1>
                 <p class="text-sm text-[#866962] mt-1">
-                    Pesan jemput dari rumah, timbang transparan, lacak langsung.
+                    Pesan laundry lebih mudah, timbang transparan, dan lacak pesanan secara langsung.
                 </p>
                 @if(str_contains((string) config('app.url'), '.azurewebsites.net'))
                     <p class="text-sm font-semibold text-[#1F4E6C] mt-2">
